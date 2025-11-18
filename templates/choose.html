@@ -1,0 +1,348 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- ========================================================= -->
+<!-- 🌌 BACKGROUND FUTURISTIK + PARTICLE ANIMATIONS            -->
+<!-- ========================================================= -->
+
+<style>
+  .bg-stars {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(circle at top, #2a005e, #0a001f 60%);
+    overflow: hidden;
+  }
+
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 0 10px rgba(255, 190, 255, 0.7),
+                0 0 25px rgba(120, 90, 255, 0.4);
+    animation: floatStar 6s linear infinite;
+  }
+
+  @keyframes floatStar {
+    0%   { transform: translateY(0) scale(1); opacity: 1; }
+    50%  { transform: translateY(-55vh) scale(0.6); opacity: 0.18; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+
+  .glass-box {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    backdrop-filter: blur(10px);
+  }
+</style>
+
+<div id="stars" class="bg-stars"></div>
+
+<!-- ========================================================= -->
+<!-- 🔹 NAVBAR FUTURISTIK                                      -->
+<!-- ========================================================= -->
+<div class="flex justify-between items-center px-6 py-4
+            bg-gradient-to-r from-purple-700/60 to-pink-500/50
+            backdrop-blur-md border-b border-white/10 text-white shadow-lg">
+  <h1 class="text-lg font-semibold tracking-wider drop-shadow">
+    MyHeadStyle
+  </h1>
+
+  <!-- Tombol Logout BUKAN langsung keluar -->
+  <button id="openLogoutModal"
+     class="px-4 py-2 rounded-full bg-white/20 hover:bg-white/30 
+            transition shadow text-sm font-medium">
+    Logout
+  </button>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- 🔹 MAIN CONTENT                                           -->
+<!-- ========================================================= -->
+<div class="min-h-[85vh] flex flex-col items-center justify-center relative z-10 text-center px-6">
+
+  <div class="w-40 h-40 rounded-2xl glass-box flex items-center justify-center mb-6">
+    <img src="{{ url_for('static', filename='logo.png') }}" class="w-28 opacity-90"/>
+  </div>
+
+  <h2 class="text-3xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 
+             bg-clip-text text-transparent drop-shadow-xl">
+    Pilih Sumber Gambar
+  </h2>
+
+  <!-- Tombol -->
+  <div class="mt-10 flex flex-wrap justify-center gap-8">
+
+    <!-- Kamera -->
+    <button id="cameraBtn"
+      class="px-10 py-4 rounded-full
+             bg-gradient-to-r from-indigo-600 to-purple-600
+             text-white text-lg font-semibold 
+             shadow-lg hover:scale-105 active:scale-95 transition">
+      📷  Kamera
+    </button>
+
+    <!-- Galeri -->
+    <button id="galleryBtn"
+      class="px-10 py-4 rounded-full
+             bg-gradient-to-r from-pink-500 to-fuchsia-600
+             text-white text-lg font-semibold 
+             shadow-lg hover:scale-105 active:scale-95 transition">
+      🖼️  Galeri
+    </button>
+  </div>
+</div>
+
+
+
+<!-- ========================================================= -->
+<!-- 🔥 MODAL LOGOUT FUTURISTIK                                -->
+<!-- ========================================================= -->
+
+<div id="logoutModal"
+     class="fixed inset-0 hidden bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center">
+
+  <div class="glass-box rounded-2xl p-6 w-[90%] max-w-sm text-white animate-modal">
+    <h3 class="text-xl font-semibold mb-2">Keluar dari Akun?</h3>
+
+    <p class="text-sm text-purple-200 leading-relaxed mb-6">
+      Apakah kamu yakin ingin logout dari MyHeadStyle?
+    </p>
+
+    <div class="flex justify-end gap-4">
+      <button id="cancelLogout"
+              class="px-4 py-2 text-gray-300 hover:text-white transition">
+        Batal
+      </button>
+
+      <a href="{{ url_for('logout') }}"
+         class="px-6 py-2 rounded-full bg-gradient-to-r from-red-500 to-pink-600 shadow hover:opacity-90 transition">
+        Keluar
+      </a>
+    </div>
+  </div>
+</div>
+
+<style>
+  @keyframes modalPop {
+    0% { transform: scale(0.85); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .animate-modal {
+    animation: modalPop .28s ease-out;
+  }
+</style>
+
+
+
+
+<!-- ========================================================= -->
+<!-- 🔹 MODAL PERSETUJUAN CLOUD                                -->
+<!-- ========================================================= -->
+
+<div id="cameraModal"
+     class="fixed inset-0 hidden items-end justify-center bg-black/50 backdrop-blur-sm z-40">
+  <div class="glass-box rounded-t-3xl p-6 w-full max-w-md animate-slideUp text-white">
+    <h3 class="text-xl font-semibold mb-3">Pemrosesan Foto Cloud</h3>
+
+    <p class="text-sm text-purple-200 mb-6 leading-relaxed">
+      Foto akan disimpan sementara di server cloud dan diproses
+      menggunakan teknologi keamanan tinggi.
+    </p>
+
+    <div class="flex justify-end gap-4">
+      <button id="cancelProcess"
+              class="text-gray-300 hover:text-white transition">Batal</button>
+
+      <button id="agreeProcess"
+              class="px-6 py-2 rounded-full bg-gradient-to-r from-purple-500 to-pink-500
+                     text-white font-medium shadow-lg hover:opacity-90 transition">
+        Setuju
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- 🔹 AREA KAMERA                                            -->
+<!-- ========================================================= -->
+
+<div id="cameraArea"
+     class="fixed inset-0 hidden items-center justify-center bg-black/70 backdrop-blur z-50">
+
+  <div class="glass-box rounded-2xl p-6 w-[90%] max-w-lg text-white">
+    <video id="video"
+           autoplay playsinline
+           class="w-full h-64 bg-black rounded-lg shadow-md"></video>
+
+    <div class="flex justify-between mt-4">
+      <button id="captureBtn"
+              class="px-5 py-2 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 shadow">
+        Ambil Foto
+      </button>
+      <button id="closeCamera"
+              class="px-4 py-2 text-gray-300 hover:text-white transition">
+        Tutup
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- 🔹 HALAMAN “MEMPROSES FOTO”                               -->
+<!-- ========================================================= -->
+<div id="processingPage"
+     class="fixed inset-0 hidden flex flex-col items-center justify-center 
+            bg-black/80 text-white z-50">
+
+  <div class="text-xl font-bold mb-4 tracking-wide">
+    📸 Memproses Foto...
+  </div>
+
+  <div class="w-12 h-12 border-4 border-purple-400 border-t-transparent rounded-full animate-spin mb-8"></div>
+
+  <button id="goToEdit"
+          class="hidden px-6 py-3 rounded-full bg-gradient-to-r from-purple-500 to-pink-500
+                 text-white text-lg font-semibold shadow-lg hover:scale-105 transition">
+    Lanjut ke Edit
+  </button>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- 🔹 ANIMASI SLIDE MODAL                                    -->
+<!-- ========================================================= -->
+<style>
+  @keyframes slideUp {
+    from { transform: translateY(60px); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+  }
+  .animate-slideUp { animation: slideUp 0.35s ease-out; }
+</style>
+
+
+
+
+<!-- ========================================================= -->
+<!-- 🔹 SCRIPT (kamera, upload, modal, dsb)                    -->
+<!-- ========================================================= -->
+<script>
+  const cameraBtn = document.getElementById("cameraBtn");
+  const cameraModal = document.getElementById("cameraModal");
+  const agree = document.getElementById("agreeProcess");
+  const cancel = document.getElementById("cancelProcess");
+  const cameraArea = document.getElementById("cameraArea");
+  const galleryBtn = document.getElementById("galleryBtn");
+  const processingPage = document.getElementById("processingPage");
+  const goToEdit = document.getElementById("goToEdit");
+
+  /* ========================================================= */
+  /* 🚪 MODAL LOGOUT */
+  /* ========================================================= */
+  const openLogoutModal = document.getElementById("openLogoutModal");
+  const logoutModal = document.getElementById("logoutModal");
+  const cancelLogout = document.getElementById("cancelLogout");
+
+  openLogoutModal.onclick = () => logoutModal.classList.remove("hidden");
+  cancelLogout.onclick = () => logoutModal.classList.add("hidden");
+
+
+
+  /* Modal cloud */
+  cameraBtn.onclick = () => cameraModal.classList.remove("hidden");
+  cancel.onclick = () => cameraModal.classList.add("hidden");
+
+  /* Aktifkan kamera */
+  agree.onclick = async () => {
+    cameraModal.classList.add("hidden");
+    cameraArea.classList.remove("hidden");
+
+    const video = document.getElementById("video");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      video.srcObject = stream;
+    } catch (e) {
+      alert("Kamera tidak bisa dibuka: " + e.message);
+    }
+  };
+
+  /* Tutup kamera */
+  document.getElementById("closeCamera").onclick = () => {
+    const video = document.getElementById("video");
+    if (video.srcObject) {
+      video.srcObject.getTracks().forEach(t => t.stop());
+      video.srcObject = null;
+    }
+    cameraArea.classList.add("hidden");
+  };
+
+  /* Ambil foto */
+  document.getElementById("captureBtn").onclick = async () => {
+    const video = document.getElementById("video");
+    if (!video.srcObject) return;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth || 640;
+    canvas.height = video.videoHeight || 480;
+    canvas.getContext("2d").drawImage(video, 0, 0);
+
+    const dataURL = canvas.toDataURL("image/png");
+
+    video.srcObject.getTracks().forEach(t => t.stop());
+    cameraArea.classList.add("hidden");
+
+    await fetch("/upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dataURL }),
+    });
+
+    processingPage.classList.remove("hidden");
+    setTimeout(() => goToEdit.classList.remove("hidden"), 2000);
+  };
+
+  /* Upload dari galeri */
+  galleryBtn.onclick = async () => {
+    const dummy = "data:image/png;base64,iVBORw0KGgoAAAANS...";
+
+    await fetch("/upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dataURL: dummy }),
+    });
+
+    processingPage.classList.remove("hidden");
+    setTimeout(() => goToEdit.classList.remove("hidden"), 2000);
+  };
+
+  goToEdit.onclick = () => window.location.href = "/edit";
+
+  /* PARTICLES */
+  (function createStars() {
+    const container = document.getElementById("stars");
+    const n = 40;
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement("div");
+      s.className = "star";
+
+      const size = 2 + Math.random() * 5;
+      const top = Math.random() * 100;
+      const left = Math.random() * 100;
+
+      s.style.width = size + "px";
+      s.style.height = size + "px";
+      s.style.top = top + "%";
+      s.style.left = left + "%";
+      s.style.animationDuration = (4 + Math.random() * 6) + "s";
+      s.style.animationDelay = (Math.random() * 5) + "s";
+
+      container.appendChild(s);
+    }
+  })();
+</script>
+
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="text-center mt-20">
+  <h2 class="text-2xl font-semibold">Pemrosesan Foto Cloud</h2>
+  <p class="mt-4 text-gray-600">Setiap foto yang dipilih untuk pengeditan akan dienkripsi dan disimpan sementara di server cloud untuk pemrosesan gambar dan transformasi wajah.</p>
+  <div class="mt-6">
+    <a href="{{ url_for('choose') }}" class="px-4 py-2">Batalkan</a>
+    <a href="{{ url_for('choose') }}" class="px-4 py-2 rounded-full accent text-white">Setuju</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- 🔹 Navbar -->
+<div class="flex justify-between items-center bg-gradient-to-r from-purple-600 to-pink-500 text-white px-6 py-4 shadow-md">
+  <h1 class="text-lg font-semibold tracking-wide">MyHeadStyle</h1>
+  <a href="{{ url_for('logout') }}" 
+     class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-full text-sm font-medium transition">
+    Logout
+  </a>
+</div>
+
+<!-- 🔹 Main Content -->
+<div class="flex flex-col items-center justify-center text-center min-h-[85vh] bg-[#fef8ff]">
+  <!-- Logo -->
+  <div class="bg-white/80 shadow-lg rounded-2xl w-44 h-44 flex items-center justify-center">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="MyHeadStyle Logo" class="w-24 h-24 object-contain" />
+  </div>
+
+  <h2 class="text-2xl font-semibold text-gray-800 mt-8">Pilih Sumber Gambar</h2>
+
+  <!-- Tombol Kamera & Galeri -->
+  <div class="mt-10 flex flex-wrap justify-center gap-6">
+    <button id="cameraBtn" 
+      class="flex items-center gap-2 px-8 py-4 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-medium text-lg shadow-md hover:scale-105 active:scale-95 transition">
+      📷 Kamera
+    </button>
+
+    <button id="galleryBtn" 
+      class="flex items-center gap-2 px-8 py-4 rounded-full bg-gradient-to-r from-pink-400 to-fuchsia-500 text-white font-medium text-lg shadow-md hover:scale-105 active:scale-95 transition">
+      🖼️ Galeri
+    </button>
+  </div>
+</div>
+
+<!-- 🔹 Modal Persetujuan Cloud -->
+<div id="cameraModal" class="fixed inset-0 hidden items-end justify-center bg-black/50">
+  <div class="bg-white rounded-t-3xl p-6 w-full md:w-3/4 max-w-md animate-slideUp shadow-xl">
+    <h3 class="text-lg font-semibold text-gray-800 mb-3">Pemrosesan Foto Cloud</h3>
+    <p class="text-sm text-gray-600 mb-6 leading-relaxed">
+      Foto akan disimpan sementara di server cloud untuk pemrosesan wajah dengan keamanan tinggi.
+    </p>
+    <div class="flex justify-end gap-4">
+      <button id="cancelProcess" class="text-gray-600 hover:text-gray-800 transition">Batal</button>
+      <button id="agreeProcess" class="px-5 py-2 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 text-white font-medium shadow hover:opacity-90 transition">
+        Setuju
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- 🔹 Area Kamera -->
+<div id="cameraArea" class="fixed inset-0 hidden items-center justify-center bg-black/70">
+  <div class="bg-white rounded-2xl p-5 w-[90%] max-w-lg shadow-2xl">
+    <video id="video" autoplay playsinline class="w-full h-64 bg-black rounded-lg"></video>
+    <div class="flex justify-between mt-4">
+      <button id="captureBtn" class="px-4 py-2 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 text-white font-medium">Ambil Foto</button>
+      <button id="closeCamera" class="px-4 py-2 text-gray-700 hover:text-black transition">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  @keyframes slideUp {
+    from { transform: translateY(40px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .animate-slideUp { animation: slideUp 0.35s ease-out; }
+</style>
+
+<!-- 🔹 JavaScript -->
+<script>
+  const cameraBtn = document.getElementById('cameraBtn');
+  const cameraModal = document.getElementById('cameraModal');
+  const agree = document.getElementById('agreeProcess');
+  const cancel = document.getElementById('cancelProcess');
+  const cameraArea = document.getElementById('cameraArea');
+  const galleryBtn = document.getElementById('galleryBtn');
+
+  // Modal buka saat klik Kamera
+  cameraBtn.addEventListener('click', ()=> cameraModal.classList.remove('hidden'));
+  cancel.addEventListener('click', ()=> cameraModal.classList.add('hidden'));
+
+  // Jika setuju: buka kamera
+  agree.addEventListener('click', async ()=> {
+    cameraModal.classList.add('hidden');
+    cameraArea.classList.remove('hidden');
+    const video = document.getElementById('video');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      video.srcObject = stream;
+    } catch(e) {
+      alert('Tidak dapat mengakses kamera: ' + e.message);
+    }
+  });
+
+  // Tutup kamera
+  document.getElementById('closeCamera').addEventListener('click', ()=> {
+    cameraArea.classList.add('hidden');
+    const video = document.getElementById('video');
+    if (video.srcObject) {
+      video.srcObject.getTracks().forEach(t=>t.stop());
+      video.srcObject = null;
+    }
+  });
+
+  // Capture foto dari kamera → upload ke server → lanjut ke halaman proses
+  document.getElementById('captureBtn').addEventListener('click', async ()=> {
+    const video = document.getElementById('video');
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth || 640;
+    canvas.height = video.videoHeight || 480;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const dataURL = canvas.toDataURL('image/png');
+
+    const res = await fetch('/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dataURL })
+    });
+
+    const j = await res.json();
+    if (j.status === 'ok') {
+      window.location.href = '/process';
+    } else {
+      alert('Upload gagal');
+    }
+  });
+
+  // 🖼️ Tombol Galeri langsung masuk ke halaman proses (tanpa file explorer)
+  galleryBtn.addEventListener('click', async () => {
+    // Simulasikan seolah ada gambar default
+    const dummyImage = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIW2NgYGBgAAAABQABDQottAAAAABJRU5ErkJggg==";
+
+    // Kirim ke server biar halaman process tahu ada foto
+    await fetch('/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dataURL: dummyImage })
+    });
+
+    // Arahkan ke halaman proses
+    window.location.href = '/process';
+  });
+</script>
+<!-- 🔹 Halaman Pemrosesan Foto -->
+<div id="processingPage" class="fixed inset-0 hidden flex-col items-center justify-center bg-[#fef8ff] z-50">
+  <div class="bg-white rounded-2xl shadow-lg p-6 flex flex-col items-center animate-fadeIn">
+    <h2 class="text-xl font-semibold text-gray-800 mb-4">Pemrosesan Foto...</h2>
+    <img id="previewImage" src="" alt="Preview Foto" class="max-w-xs rounded-xl shadow-md mb-6">
+    <button id="goEdit" class="px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full font-medium hover:scale-105 active:scale-95 transition">
+      Lanjut Halaman Edit →
+    </button>
+  </div>
+</div>
+
+<style>
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fadeIn { animation: fadeIn 0.4s ease-out; }
+</style>
+
+<script>
+  const processingPage = document.getElementById('processingPage');
+  const previewImage = document.getElementById('previewImage');
+  const goEdit = document.getElementById('goEdit');
+
+  // 🔄 Tampilkan halaman pemrosesan setelah upload selesai
+  async function showProcessingPage(dataURL) {
+    // tampilkan UI pemrosesan
+    processingPage.classList.remove('hidden');
+    previewImage.src = dataURL;
+
+    // Simpan ke server (jika perlu update ulang sesi)
+    await fetch('/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dataURL })
+    });
+  }
+
+  // 🔘 Tombol lanjut ke halaman edit
+  goEdit.addEventListener('click', () => {
+    window.location.href = '/edit';
+  });
+
+  // Intercept upload sukses dan arahkan ke halaman pemrosesan
+  const oldCapture = document.getElementById('captureBtn');
+  oldCapture.addEventListener('click', async (e) => {
+    // Override: tangkap gambar dari kamera dan tampilkan preview
+    e.stopImmediatePropagation();
+    const video = document.getElementById('video');
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth || 640;
+    canvas.height = video.videoHeight || 480;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const dataURL = canvas.toDataURL('image/png');
+    showProcessingPage(dataURL);
+  }, true);
+
+  // 🖼️ Tombol galeri juga menuju ke halaman pemrosesan
+  galleryBtn.addEventListener('click', (e) => {
+    e.stopImmediatePropagation();
+    const dummyImage = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIW2NgYGBgAAAABQABDQottAAAAABJRU5ErkJggg==";
+    showProcessingPage(dummyImage);
+  }, true);
+</script>
+
+{% endblock %}

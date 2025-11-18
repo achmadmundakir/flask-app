@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- ========================================================= -->
+<!-- 🌌 BACKGROUND FUTURISTIK DARK GALAXY (MATCH choose.html) -->
+<!-- ========================================================= -->
+
+<style>
+  .bg-stars {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(circle at top, #2a005e, #0a001f 60%);
+    overflow: hidden;
+  }
+
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 0 10px rgba(255, 190, 255, 0.7),
+                0 0 25px rgba(120, 90, 255, 0.4);
+    animation: floatStar 6s linear infinite;
+  }
+
+  @keyframes floatStar {
+    0%   { transform: translateY(0) scale(1); opacity: 1; }
+    50%  { transform: translateY(-55vh) scale(0.6); opacity: 0.18; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+
+  .glass-box {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    backdrop-filter: blur(10px);
+  }
+
+  .panel {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    backdrop-filter: blur(14px);
+  }
+
+  .neon-title {
+    background: linear-gradient(to right, #d59aff, #ff73dd);
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+</style>
+
+<div id="stars" class="bg-stars"></div>
+
+<!-- ========================================================= -->
+<!-- 🔹 NAVBAR FUTURISTIK -->
+<!-- ========================================================= -->
+<div class="flex justify-between items-center px-6 py-4
+            bg-gradient-to-r from-purple-700/60 to-pink-500/50
+            backdrop-blur-md border-b border-white/10 text-white shadow-lg">
+
+  <a href="{{ url_for('choose') }}"
+     class="text-white text-sm hover:text-purple-300 transition flex items-center gap-2">
+     ← Kembali
+  </a>
+
+  <button id="saveBtn"
+     class="px-5 py-2 rounded-full bg-white/20 hover:bg-white/30 
+            transition shadow text-sm font-medium">
+    💾 Simpan
+  </button>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- 🔹 GAMBAR UTAMA -->
+<!-- ========================================================= -->
+
+<div class="flex flex-col items-center mt-10 text-center text-white">
+
+  <h1 class="neon-title text-3xl font-bold drop-shadow mb-5">
+    Edit Wajah Kamu
+  </h1>
+
+  {% if image %}
+    <div class="glass-box p-4 rounded-2xl">
+      <img id="mainImage" 
+           src="{{ url_for('static', filename='uploads/' + image) }}"
+           class="w-64 h-64 object-cover rounded-xl shadow-xl">
+    </div>
+  {% else %}
+    <div class="w-64 h-64 flex items-center justify-center rounded-xl bg-white/20 text-purple-200 shadow-lg">
+      Tidak ada gambar
+    </div>
+  {% endif %}
+</div>
+
+
+<!-- ========================================================= -->
+<!-- 🔹 TOMBOL FITUR -->
+<!-- ========================================================= -->
+<div class="flex justify-center gap-4 mt-10 flex-wrap px-4">
+
+  <button class="feature-btn px-6 py-3 rounded-full 
+    bg-gradient-to-r from-purple-600 to-pink-600
+    text-white shadow-lg hover:scale-105 transition" 
+    data-feature="original">Original</button>
+
+  <button class="feature-btn px-6 py-3 rounded-full 
+    bg-gradient-to-r from-purple-600 to-pink-600
+    text-white shadow-lg hover:scale-105 transition" 
+    data-feature="hair">Gaya Rambut</button>
+
+  <button class="feature-btn px-6 py-3 rounded-full 
+    bg-gradient-to-r from-purple-600 to-pink-600
+    text-white shadow-lg hover:scale-105 transition" 
+    data-feature="color">Warna</button>
+
+  <button class="feature-btn px-6 py-3 rounded-full 
+    bg-gradient-to-r from-purple-600 to-pink-600
+    text-white shadow-lg hover:scale-105 transition" 
+    data-feature="glasses">Kacamata</button>
+
+  <button class="feature-btn px-6 py-3 rounded-full 
+    bg-gradient-to-r from-purple-600 to-pink-600
+    text-white shadow-lg hover:scale-105 transition" 
+    data-feature="hat">Topi</button>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- 🔹 PANEL OPSI FITUR -->
+<!-- ========================================================= -->
+<div id="featureArea"
+     class="mt-10 flex flex-wrap justify-center gap-8 hidden px-6 text-white"></div>
+
+
+<!-- ========================================================= -->
+<!-- 🔹 CHATBOT FUTURISTIK -->
+<!-- ========================================================= -->
+<div id="chatbotPopup" 
+  class="fixed bottom-24 right-6 w-80 panel 
+  border border-pink-300/40 shadow-2xl rounded-2xl 
+  hidden overflow-hidden z-50 text-white">
+
+  <div class="bg-gradient-to-r from-purple-600 to-pink-500 px-4 py-2 flex justify-between items-center">
+    <span class="font-semibold">💬 Virtual Stylist</span>
+    <button id="closeChat" class="text-white font-bold hover:opacity-80">✕</button>
+  </div>
+
+  <div id="chatContent" class="p-3 h-64 overflow-y-auto text-sm space-y-3">
+    <div class="bg-white/10 backdrop-blur-md border border-purple-200 p-2 rounded-lg text-purple-100">
+      Hai! Aku Virtual Stylist kamu 💕 Mau coba gaya apa hari ini?
+    </div>
+  </div>
+
+  <div class="p-3 border-t border-purple-200/20 flex bg-white/10 backdrop-blur-lg">
+    <input id="chatInput" type="text" placeholder="Ketik pesan..."
+    class="flex-1 bg-transparent border rounded-lg px-3 py-1 text-sm focus:outline-none text-white">
+    <button id="sendChat" 
+      class="ml-2 px-3 py-1 rounded-lg bg-gradient-to-r from-purple-600 to-pink-500 text-white text-sm">Kirim</button>
+  </div>
+</div>
+
+
+<!-- Tombol chatbot -->
+<button id="chatbotBtn"
+  class="fixed bottom-6 right-6 bg-gradient-to-r from-purple-600 to-pink-500 text-white shadow-xl
+  rounded-full w-16 h-16 flex items-center justify-center text-2xl hover:scale-110 transition z-50">
+  💬
+</button>
+
+
+
+
+<!-- ========================================================= -->
+<!-- 🔹 SCRIPT -->
+<!-- ========================================================= -->
+<script>
+  /* ========== STAR PARTICLES ========== */
+  (function createStars() {
+    const container = document.getElementById("stars");
+    const n = 40;
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement("div");
+      s.className = "star";
+
+      const size = 2 + Math.random() * 5;
+      const top = Math.random() * 100;
+      const left = Math.random() * 100;
+
+      s.style.width = size + "px";
+      s.style.height = size + "px";
+      s.style.top = top + "%";
+      s.style.left = left + "%";
+      s.style.animationDuration = (4 + Math.random() * 6) + "s";
+      s.style.animationDelay = (Math.random() * 5) + "s";
+
+      container.appendChild(s);
+    }
+  })();
+
+
+  /* ========== FITUR ========== */
+  const featureButtons = document.querySelectorAll('.feature-btn');
+  const featureArea = document.getElementById('featureArea');
+
+  featureButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const feature = btn.dataset.feature;
+      showFeatureOptions(feature);
+    });
+  });
+
+  function showFeatureOptions(feature) {
+    featureArea.innerHTML = '';
+    featureArea.classList.remove('hidden');
+
+    const options = {
+      hair: ["Rambut Pendek", "Rambut Panjang", "Bob", "Mohawk", "Keriting", "Lurus"],
+      color: ["Hitam", "Coklat", "Pirang", "Merah", "Abu-Abu", "Biru"],
+      glasses: ["Kacamata Bulat", "Kotak", "Aviator", "Retro", "Minimalis", "Fashion"],
+      hat: ["Baseball", "Fedora", "Beanie", "Bucket", "Snapback", "Pantai"]
+    };
+
+    const title = {
+      hair: 'Pilih Gaya Rambut',
+      color: 'Pilih Warna Rambut',
+      glasses: 'Pilih Kacamata',
+      hat: 'Pilih Topi'
+    }[feature] || 'Gambar Asli';
+
+    const heading = document.createElement('h3');
+    heading.textContent = title;
+    heading.className = 'w-full text-center text-xl font-bold neon-title mb-4';
+    featureArea.appendChild(heading);
+
+    (options[feature] || []).forEach((name, i) => {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'flex flex-col items-center cursor-pointer hover:scale-105 transition';
+
+      const frame = document.createElement('div');
+      frame.className =
+        'w-24 h-24 rounded-2xl glass-box border border-purple-300 text-purple-200 flex items-center justify-center font-semibold';
+      frame.textContent = `#${i + 1}`;
+      frame.onclick = () => selectOption(feature, i);
+
+      const label = document.createElement('p');
+      label.className = 'mt-2 text-sm text-purple-200 text-center';
+      label.textContent = name;
+
+      wrapper.appendChild(frame);
+      wrapper.appendChild(label);
+      featureArea.appendChild(wrapper);
+    });
+  }
+
+  function selectOption(feature, index) {
+    alert(`Kamu memilih ${feature.toUpperCase()} ke-${index + 1}`);
+  }
+
+  document.getElementById('saveBtn').onclick = () => {
+    alert("Perubahan disimpan (dummy).");
+  };
+
+
+  /* ========== CHATBOT BASIC ========== */
+  const chatbotBtn = document.getElementById('chatbotBtn');
+  const chatbotPopup = document.getElementById('chatbotPopup');
+  const closeChat = document.getElementById('closeChat');
+  const sendChat = document.getElementById('sendChat');
+  const chatInput = document.getElementById('chatInput');
+  const chatContent = document.getElementById('chatContent');
+
+  chatbotBtn.onclick = () => chatbotPopup.classList.toggle('hidden');
+  closeChat.onclick = () => chatbotPopup.classList.add('hidden');
+
+  sendChat.onclick = () => {
+    const msg = chatInput.value.trim();
+    if (!msg) return;
+
+    addMessage(msg, 'user');
+    chatInput.value = '';
+
+    setTimeout(() => {
+      addMessage("Menarik! Aku bantu pilih gaya yang cocok ya 💕", 'bot');
+    }, 700);
+  };
+
+  function addMessage(text, sender) {
+    const bubble = document.createElement('div');
+    bubble.className =
+      sender === 'user'
+        ? 'bg-gradient-to-r from-purple-600 to-pink-500 text-white p-2 rounded-lg ml-auto w-fit max-w-[80%]'
+        : 'bg-white/10 border border-purple-200 p-2 rounded-lg text-purple-100 w-fit max-w-[80%]';
+
+    bubble.textContent = text;
+    chatContent.appendChild(bubble);
+    chatContent.scrollTop = chatContent.scrollHeight;
+  }
+
+
+
+  /* ========================================================= */
+  /* 🔹 DRAGGABLE CHATBOT BUTTON (💬 BISA DIGESER)             */
+  /* ========================================================= */
+  (function() {
+    const btn = document.getElementById("chatbotBtn");
+    let isDragging = false;
+    let offsetX, offsetY;
+
+    btn.addEventListener("mousedown", function(e) {
+      isDragging = true;
+      offsetX = e.clientX - btn.getBoundingClientRect().left;
+      offsetY = e.clientY - btn.getBoundingClientRect().top;
+      btn.style.transition = "none";
+    });
+
+    document.addEventListener("mousemove", function(e) {
+      if (!isDragging) return;
+
+      btn.style.left = e.clientX - offsetX + "px";
+      btn.style.top = e.clientY - offsetY + "px";
+      btn.style.right = "auto";
+      btn.style.bottom = "auto";
+      btn.style.position = "fixed";
+    });
+
+    document.addEventListener("mouseup", function() {
+      isDragging = false;
+      btn.style.transition = "0.15s ease";
+    });
+  })();
+
+</script>
+
+{% endblock %}

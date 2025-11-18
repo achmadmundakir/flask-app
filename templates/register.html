@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="text-center">
+  <img src="{{ url_for('static', filename='logo.png') }}" alt="logo" class="mx-auto w-24 h-24 p-2 bg-white/60" />
+  <h1 class="text-3xl font-semibold mt-4">Daftar Akun</h1>
+</div>
+
+<form method="POST" class="mt-6 space-y-4">
+  <input name="email" placeholder="Masukan Email" type="email" class="w-full border rounded px-3 py-3" required />
+  <input name="password" placeholder="Masukan Password" type="password" class="w-full border rounded px-3 py-3" required />
+  <input name="confirm" placeholder="Konfirmasi Password" type="password" class="w-full border rounded px-3 py-3" required />
+
+  <button class="w-full py-3 rounded-full accent text-white mt-2">Daftar</button>
+
+  <div class="text-center mt-6">
+    Sudah punya akun? <a class="text-pink-600" href="{{ url_for('login') }}">Login Sekarang</a>
+  </div>
+</form>
+{% endblock %}

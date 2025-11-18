@@ -1,0 +1,45 @@
+<div class="space-y-6 mt-10">
+  <!-- Tombol Fitur -->
+  <div>
+    <button onclick="toggleSection('hair')" class="w-full text-left p-4 rounded-xl accent text-white font-semibold">
+      💇‍♀️ Gaya Rambut
+    </button>
+    <div id="hair" class="hidden mt-3 grid grid-cols-2 gap-4">
+      <div class="border rounded-xl p-4 text-center">Rambut Pendek</div>
+      <div class="border rounded-xl p-4 text-center">Rambut Panjang</div>
+      <div class="border rounded-xl p-4 text-center">Bob Cut</div>
+      <div class="border rounded-xl p-4 text-center">Layered</div>
+    </div>
+  </div>
+
+  <div>
+    <button onclick="toggleSection('color')" class="w-full text-left p-4 rounded-xl accent text-white font-semibold">
+      🎨 Warna Rambut
+    </button>
+    <div id="color" class="hidden mt-3 grid grid-cols-2 gap-4">
+      <div class="border rounded-xl p-4 text-center">Hitam</div>
+      <div class="border rounded-xl p-4 text-center">Coklat</div>
+      <div class="border rounded-xl p-4 text-center">Merah</div>
+      <div class="border rounded-xl p-4 text-center">Pirang</div>
+    </div>
+  </div>
+
+  <div>
+    <button onclick="toggleSection('accessories')" class="w-full text-left p-4 rounded-xl accent text-white font-semibold">
+      👑 Aksesoris
+    </button>
+    <div id="accessories" class="hidden mt-3 grid grid-cols-2 gap-4">
+      <div class="border rounded-xl p-4 text-center">Kacamata</div>
+      <div class="border rounded-xl p-4 text-center">Anting</div>
+      <div class="border rounded-xl p-4 text-center">Topi</div>
+      <div class="border rounded-xl p-4 text-center">Bando</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleSection(id) {
+    const section = document.getElementById(id);
+    section.classList.toggle('hidden');
+  }
+</script>
